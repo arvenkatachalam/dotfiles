@@ -51,6 +51,21 @@ return {
         -- This can be found in the `lua/lazy_setup.lua` file
       },
     },
+    -- soft-wrap prose; code keeps the global `wrap = false`
+    autocmds = {
+      wrap_prose = {
+        {
+          event = "FileType",
+          pattern = { "markdown", "text", "gitcommit", "rst", "asciidoc" },
+          desc = "Soft-wrap long lines in prose files",
+          callback = function()
+            if vim.wo.diff then return end -- wrapping misaligns side-by-side diffs
+            vim.opt_local.wrap = true
+            vim.opt_local.breakindentopt = "list:-1" -- align wrapped list items under their text
+          end,
+        },
+      },
+    },
     -- Mappings can be configured through AstroCore as well.
     -- NOTE: keycodes follow the casing in the vimdocs. For example, `<Leader>` must be capitalized
     mappings = {
@@ -70,6 +85,12 @@ return {
             )
           end,
           desc = "Close buffer from tabline",
+        },
+
+        -- toggle wrap for this window only; AstroNvim's default also changes the global value
+        ["<Leader>uw"] = {
+          function() vim.opt_local.wrap = not vim.wo.wrap end,
+          desc = "Toggle wrap (this window)",
         },
 
         -- tables with just a `desc` key will be registered with which-key if it's installed
